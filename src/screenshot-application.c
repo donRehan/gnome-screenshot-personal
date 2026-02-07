@@ -4,6 +4,7 @@
  * Copyright (C) 2006 Emmanuele Bassi <ebassi@gnome.org>
  * Copyright (C) 2008-2012 Cosimo Cecchi <cosimoc@gnome.org>
  * Copyright (C) 2020 Philipp Wolfer <ph.wolfer@gmail.com>
+ * Copyright (C) 2026 [Your Name] <[your-email@example.com]>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -380,11 +381,47 @@ screenshot_back (ScreenshotApplication *self)
 static void
 screenshot_save_to_clipboard (ScreenshotApplication *self)
 {
-  GtkClipboard *clipboard;
+  /* Modified by [Your Name] 2026: Use xclip for DWM clipboard compatibility
+   * This change improves compatibility with DWM window manager and Linux Mint
+   * by using xclip instead of GTK clipboard for image copying
+   */
+       GError *error = NULL;
+     gchar *png_buffer = NULL;
+     gsize png_buffer_size = 0;
+     gint child_stdin_fd;
+     GPid child_pid;
+     gchar *argv[] = { "xclip", "-selection", "clipboard", "-t", "image/png",
+  NULL };
 
-  clipboard = gtk_clipboard_get_for_display (gdk_display_get_default (),
-                                             GDK_SELECTION_CLIPBOARD);
-  gtk_clipboard_set_image (clipboard, self->screenshot);
+     if (!gdk_pixbuf_save_to_buffer (self->screenshot, &png_buffer,
+  &png_buffer_size,
+                                      "png", &error, NULL))
+       {
+         g_warning ("Failed to convert screenshot to PNG: %s", error->message);
+         g_error_free (error);
+         return;
+       }
+
+     if (!g_spawn_async_with_pipes (NULL, argv, NULL,
+                                     G_SPAWN_SEARCH_PATH,
+                                     NULL, NULL,
+                                     &child_pid, &child_stdin_fd, NULL, NULL,
+                                     &error))
+       {
+         g_warning ("Failed to spawn xclip: %s", error->message);
+         g_error_free (error);
+         g_free (png_buffer);
+         return;
+       }
+
+     if (write (child_stdin_fd, png_buffer, png_buffer_size) == -1)
+       g_warning ("Failed to write to xclip stdin");
+
+     close (child_stdin_fd);
+     g_spawn_close_pid (child_pid);
+     g_free (png_buffer);
+
+     g_message ("Screenshot saved to clipboard via xclip");
 }
 
 static void
