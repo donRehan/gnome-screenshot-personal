@@ -39,7 +39,7 @@ This program is licensed under the GNU General Public License v2.0. See the COPY
 
 ## Credits
 
-Based on gnome-screenshot by the GNOME Project. Modified by [Your Name] <[your-email@example.com]> for DWM clipboard compatibility.
+Based on gnome-screenshot by the GNOME Project. Modified by Alhussien Rehan <alhussienrehan@hotmail.com> for DWM clipboard compatibility.
 
 ## Original Project
 

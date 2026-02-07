@@ -4,7 +4,7 @@
  * Copyright (C) 2006 Emmanuele Bassi <ebassi@gnome.org>
  * Copyright (C) 2008-2012 Cosimo Cecchi <cosimoc@gnome.org>
  * Copyright (C) 2020 Philipp Wolfer <ph.wolfer@gmail.com>
- * Copyright (C) 2026 [Your Name] <[your-email@example.com]>
+ * Copyright (C) 2026 Alhussien Rehan <alhussienrehan@hotmail.com>
  *
  * This program is free software; you can redistribute it and/or
  * modify it under the terms of the GNU General Public License as
@@ -381,7 +381,7 @@ screenshot_back (ScreenshotApplication *self)
 static void
 screenshot_save_to_clipboard (ScreenshotApplication *self)
 {
-  /* Modified by [Your Name] 2026: Use xclip for DWM clipboard compatibility
+  /* Modified by Alhussien Rehan 2026: Use xclip for DWM clipboard compatibility
    * This change improves compatibility with DWM window manager and Linux Mint
    * by using xclip instead of GTK clipboard for image copying
    */
